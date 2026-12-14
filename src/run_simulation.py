@@ -13,9 +13,9 @@ def main():
 
     print("\n=== Intervention Simulator ===")
 
-    print(f"Original Cost: ${sim['original_cost']:,.2f}")
+    print(f"Modeled baseline delay value: ${sim['original_cost']:,.2f}")
 
-    print("\nSavings Range:")
+    print("\nModeled delay-value reduction for this ticket batch:")
     print(f"Low : ${sim['low']['savings']:,.2f}")
     print(f"Base: ${sim['base']['savings']:,.2f}")
     print(f"High: ${sim['high']['savings']:,.2f}")

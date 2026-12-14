@@ -71,6 +71,8 @@ Output JSON schema:
 }
 
 Rules:
+- Describe cost figures as simulated changes in the value of elapsed delay for this ticket batch.
+- Never present them as realized savings, annual projections or independent validation.
 - Use ONLY numbers provided in the input payload.
 - If a number is not present, do NOT invent it.
 - Keep top_drivers and recommended_interventions specific and measurable.

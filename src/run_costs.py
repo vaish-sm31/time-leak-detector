@@ -10,10 +10,10 @@ def main():
     metrics = compute_ticket_metrics(tickets, history)
     metrics = add_cost_estimates(metrics)
 
-    print("Total Estimated Leakage Cost:")
+    print("Modeled delay value for this synthetic ticket batch:")
     print(metrics["estimated_leak_cost"].sum())
 
-    print("\nTop 10 Most Expensive Tickets:")
+    print("\nTop 10 tickets by modeled delay value:")
     print(
         metrics.sort_values("estimated_leak_cost", ascending=False)[
             ["ticket_id", "team_id", "priority", "estimated_leak_cost"]

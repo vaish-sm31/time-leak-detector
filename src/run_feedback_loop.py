@@ -24,7 +24,7 @@ def main() -> None:
     )
     predicted_savings = pred["base"]["savings"]
 
-    # synthetic "actual"
+    # Perturbed scenario using the same reduction assumptions
     after = apply_actual_improvement_with_noise(
         metrics,
         reduce_queue_pct=0.20,
@@ -38,10 +38,10 @@ def main() -> None:
 
     cal = calibration_error(predicted_savings, observed["observed_savings"])
 
-    print("Predicted savings (base):", round(cal["predicted_savings"], 2))
-    print("Observed savings:", round(cal["observed_savings"], 2))
-    print("Absolute error:", round(cal["absolute_error"], 2))
-    print("Percent error:", round(cal["percent_error"] * 100, 2), "%")
+    print("Base modeled reduction ($):", round(cal["predicted_savings"], 2))
+    print("Simulated reduction with noise ($):", round(cal["observed_savings"], 2))
+    print("Absolute scenario difference ($):", round(cal["absolute_error"], 2))
+    print("Signed difference relative to noise scenario:", round(cal["percent_error"] * 100, 2), "%")
 
 
 if __name__ == "__main__":

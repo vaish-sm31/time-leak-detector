@@ -13,8 +13,7 @@ def apply_actual_improvement_with_noise(
     seed: int = 7,
 ) -> pd.DataFrame:
     """
-    Creates a synthetic 'observed' post-intervention outcome by applying reductions
-    + small Gaussian noise (because real life never hits the plan perfectly).
+    Simulate post-intervention times using the base assumptions and seeded noise.
 
     Output columns added:
       - queue_hours_after
@@ -49,7 +48,7 @@ def evaluate_prediction_vs_actual(
     hourly_cost: float = 85.0,
 ) -> dict:
     """
-    Compares pre vs post (observed) improvement and returns costs + observed savings.
+    Compare supplied before/after times at the assumed rate. The demo passes synthetic inputs.
     """
     hourly_cost = float(hourly_cost)
 
@@ -74,14 +73,15 @@ def calibration_error(predicted_savings: float, observed_savings: float) -> dict
     predicted_savings = float(predicted_savings)
     observed_savings = float(observed_savings)
 
-    abs_err = float(predicted_savings - observed_savings)
+    difference = float(predicted_savings - observed_savings)
 
     denom = abs(observed_savings)
-    pct_err = float(abs_err / denom) if denom > 1e-9 else float("nan")
+    pct_err = float(difference / denom) if denom > 1e-9 else float("nan")
 
     return {
         "predicted_savings": predicted_savings,
         "observed_savings": observed_savings,
-        "absolute_error": abs_err,
+        "absolute_error": abs(difference),
+        "signed_difference": difference,
         "percent_error": pct_err,
     }

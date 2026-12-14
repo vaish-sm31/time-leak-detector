@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from src.fact_checker import validate_numbers_used, strip_numbers_used
+from src.fact_checker import validate_numbers_used
 from src.ingest import load_and_validate
 from src.features import compute_ticket_metrics
 from src.leakage_engine import rank_leakage, rank_status_leakage
@@ -36,10 +36,9 @@ def main() -> None:
         print("❌ Narrative failed fact-check:")
         for e in errors:
             print(" -", e)
-        out = strip_numbers_used(out)
-        print("\n⚠️ Returning narrative with numbers_used removed.")
+        return
     else:
-        print("✅ Narrative passed fact-check.")
+        print("✅ Financial fields match the modeled scenario.")
 
     print(out)
 

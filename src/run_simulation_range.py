@@ -17,8 +17,8 @@ def main() -> None:
         reduce_handoffs_pct=0.25,
     )
 
-    print("Original Cost:", round(out["original_cost"], 2))
-    print("\nSavings Range (Low/Base/High):")
+    print("Modeled baseline delay value:", round(out["original_cost"], 2))
+    print("\nModeled delay-value reduction for this ticket batch (Low/Base/High):")
     print("Low :", round(out["low"]["savings"], 2), "| multiplier:", out["low"]["handoff_idle_multiplier"])
     print("Base:", round(out["base"]["savings"], 2), "| multiplier:", out["base"]["handoff_idle_multiplier"])
     print("High:", round(out["high"]["savings"], 2), "| multiplier:", out["high"]["handoff_idle_multiplier"])

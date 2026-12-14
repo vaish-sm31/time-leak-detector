@@ -5,7 +5,7 @@ import os
 
 import streamlit as st
 
-from src.fact_checker import strip_numbers_used, validate_numbers_used
+from src.fact_checker import validate_numbers_used
 from src.features import compute_ticket_metrics
 from src.ingest import load_and_validate
 from src.leakage_engine import rank_leakage, rank_status_leakage
@@ -32,6 +32,7 @@ def to_csv_bytes(df):
 def main():
     st.title("Time Leak Detector (ITSM)")
 
+    st.caption("Synthetic service tickets · Dollar amounts value elapsed delay under scenario assumptions.")
     tickets, history, metrics = load_all()
 
     st.sidebar.header("Scope")
@@ -138,9 +139,9 @@ def main():
 
     # -------------------- Simulator (Step 9) --------------------
     with tabs[2]:
-        st.subheader("Intervention Simulator (Savings Range)")
+        st.subheader("Intervention scenarios")
 
-        hourly_cost = st.slider("Hourly cost ($/hr)", 20, 300, 85)
+        hourly_cost = st.slider("Assumed value per elapsed ticket-hour ($)", 20, 300, 85)
         reduce_queue_pct = st.slider("Reduce queue time (%)", 0, 60, 20) / 100.0
         reduce_idle_pct = st.slider("Reduce idle time (%)", 0, 60, 15) / 100.0
         reduce_handoffs_pct = st.slider("Reduce handoffs (%)", 0, 60, 25) / 100.0
@@ -153,9 +154,9 @@ def main():
             reduce_handoffs_pct=float(reduce_handoffs_pct),
         )
 
-        st.metric("Original Cost", f"${sim['original_cost']:,.2f}")
+        st.metric("Modeled baseline delay value", f"${sim['original_cost']:,.2f}")
 
-        st.write("Savings (Low/Base/High):")
+        st.write("Modeled reduction for these tickets (low / base / high):")
         st.write(
             {
                 "low": round(float(sim["low"]["savings"]), 2),
@@ -175,6 +176,7 @@ def main():
         )
 
         sim_export = {
+            "basis": "synthetic ticket batch; assumed value of elapsed delay",
             "original_cost": float(sim["original_cost"]),
             "assumptions": {
                 "hourly_cost": float(hourly_cost),
@@ -198,17 +200,15 @@ def main():
 
     # -------------------- Executive Summary --------------------
     with tabs[3]:
-        st.subheader("Executive Narrative (LLM + Fact-Checked)")
+        st.subheader("Executive narrative from scenario aggregates")
 
         if not os.environ.get("OPENAI_API_KEY"):
             st.warning(
                 "OPENAI_API_KEY is not set. Export it in your terminal before running Streamlit."
             )
-            st.stop()
 
         tables = rank_leakage(metrics_use)
         status_tbl = rank_status_leakage(history_use)
-        sim = simulate_intervention_range(metrics_use)
 
         payload = build_exec_payload(
             team_table=tables["by_team"],
@@ -221,28 +221,29 @@ def main():
             savings_high=sim["high"]["savings"],
         )
 
-        if st.button("Generate Executive Summary", key="btn_exec_summary"):
+        if st.button("Generate Executive Summary", key="btn_exec_summary", disabled=not os.getenv("OPENAI_API_KEY")):
             out = generate_executive_summary(payload)
             ok, errors = validate_numbers_used(out, payload)
 
             if not ok:
                 st.error(
-                    "Narrative failed fact-check. Returning safe output without numbers_used."
+                    "Financial fields failed validation. Generated text is withheld."
                 )
                 for e in errors:
                     st.write("-", e)
-                out = strip_numbers_used(out)
+                out = None
             else:
-                st.success("Narrative passed fact-check.")
+                st.success("The four financial fields match the scenario. Review the narrative before use.")
 
-            st.json(out)
+            if out is not None:
+                st.json(out)
 
-            st.download_button(
-                "Download narrative JSON",
-                data=json.dumps(out, indent=2).encode("utf-8"),
-                file_name="executive_summary.json",
-                mime="application/json",
-            )
+                st.download_button(
+                    "Download narrative JSON",
+                    data=json.dumps(out, indent=2).encode("utf-8"),
+                    file_name="executive_summary.json",
+                    mime="application/json",
+                )
 
     # -------------------- Ticket Timeline (Step 8 drill-down) --------------------
     with tabs[4]:
